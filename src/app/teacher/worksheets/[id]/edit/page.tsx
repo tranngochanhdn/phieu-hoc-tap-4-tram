@@ -152,8 +152,14 @@ export default function WorksheetEditorPage() {
       defaultContent = { prompt: 'Nhập câu hỏi tự luận yêu cầu học sinh trình bày...' };
       defaultAnswer = { sampleAnswer: 'Gợi ý chấm điểm của giáo viên' };
     } else if (blockType === 'matching') {
-      defaultContent = { prompt: 'Ghép cột A với cột B tương ứng:' };
-      defaultAnswer = { pairs: [{ left: 'Chất A', right: 'Tính chất A' }, { left: 'Chất B', right: 'Tính chất B' }] };
+      defaultContent = { 
+        prompt: 'Ghép cột A với cột B tương ứng:',
+        pairs: [
+          { left: 'Chất A', right: 'Tính chất A' },
+          { left: 'Chất B', right: 'Tính chất B' }
+        ]
+      };
+      defaultAnswer = {};
     } else if (blockType === 'puzzle') {
       defaultContent = { prompt: 'Sắp xếp các bước sau theo đúng trình tự:', shuffledItems: ['Bước 2', 'Bước 1', 'Bước 3'] };
       defaultAnswer = { items: ['Bước 1', 'Bước 2', 'Bước 3'] };
@@ -496,83 +502,67 @@ export default function WorksheetEditorPage() {
                       )}
 
                       {/* --- MATCHING ĐÃ HOÀN THIỆN THÊM / XÓA DÒNG --- */}
-                      {blk.block_type === 'matching' && (
-                        <div className="space-y-3">
-                          <input
-                            type="text"
-                            placeholder="Nhập yêu cầu câu hỏi ghép nối..."
-                            value={blk.content?.prompt || ''}
-                            onChange={(e) => updateBlock(st.id, blk.id, { content: { ...blk.content, prompt: e.target.value } })}
-                            className="w-full p-2.5 border rounded-xl text-xs font-bold bg-white"
-                          />
-                          <label className="block text-xs font-medium text-slate-700">Các cặp ghép nối tương ứng:</label>
-                          {(() => {
-                            let currentPairs = blk.answer_key?.pairs;
-                            if (!currentPairs || !Array.isArray(currentPairs) || currentPairs.length === 0) {
-                              const lItems = blk.content?.leftItems || ['Chất A', 'Chất B'];
-                              const rItems = blk.content?.rightItems || ['Tính chất A', 'Tính chất B'];
-                              currentPairs = lItems.map((l: string, idx: number) => ({
-                                left: l,
-                                right: rItems[idx] || ''
-                              }));
-                            }
-
-                            return (
-                              <div className="space-y-2">
-                                {currentPairs.map((pair: any, pIdx: number) => (
-                                  <div key={pIdx} className="flex items-center gap-2">
-                                    <input
-                                      type="text"
-                                      placeholder={`Vế trái ${pIdx + 1}`}
-                                      value={pair.left || ''}
-                                      onChange={(e) => {
-                                        const nextPairs = [...currentPairs];
-                                        nextPairs[pIdx] = { ...pair, left: e.target.value };
-                                        updateBlock(st.id, blk.id, { answer_key: { ...blk.answer_key, pairs: nextPairs } });
-                                      }}
-                                      className="flex-1 p-2 border rounded-lg text-xs bg-white"
-                                    />
-                                    <input
-                                      type="text"
-                                      placeholder={`Vế phải ${pIdx + 1}`}
-                                      value={pair.right || ''}
-                                      onChange={(e) => {
-                                        const nextPairs = [...currentPairs];
-                                        nextPairs[pIdx] = { ...pair, right: e.target.value };
-                                        updateBlock(st.id, blk.id, { answer_key: { ...blk.answer_key, pairs: nextPairs } });
-                                      }}
-                                      className="flex-1 p-2 border rounded-lg text-xs bg-white"
-                                    />
-                                    {currentPairs.length > 2 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const nextPairs = currentPairs.filter((_: any, i: number) => i !== pIdx);
-                                          updateBlock(st.id, blk.id, { answer_key: { ...blk.answer_key, pairs: nextPairs } });
-                                        }}
-                                        className="text-red-500 hover:text-red-700 p-1 text-xs font-bold"
-                                      >
-                                        Xóa
-                                      </button>
-                                    )}
-                                  </div>
-                                ))}
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const nextPairs = [...currentPairs, { left: '', right: '' }];
-                                    updateBlock(st.id, blk.id, { answer_key: { ...blk.answer_key, pairs: nextPairs } });
-                                  }}
-                                  className="mt-1 text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-bold px-3 py-1.5 rounded-lg transition"
-                                >
-                                  + Thêm cặp ghép nối
-                                </button>
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      )}
-
+{blk.block_type === 'matching' && (
+  <div className="space-y-3">
+    <input
+      type="text"
+      placeholder="Nhập yêu cầu câu hỏi ghép nối..."
+      value={blk.content?.prompt || ''}
+      onChange={(e) => updateBlock(st.id, blk.id, { content: { ...blk.content, prompt: e.target.value } })}
+      className="w-full p-2.5 border rounded-xl text-xs font-bold bg-white"
+    />
+    <label className="block text-xs font-medium text-slate-700">Các cặp ghép nối tương ứng:</label>
+    {((blk.content?.pairs) || [{ left: 'Chất A', right: 'Tính chất A' }, { left: 'Chất B', right: 'Tính chất B' }]).map((pair: any, pIdx: number, arr: any[]) => (
+      <div key={pIdx} className="flex items-center gap-2">
+        <input
+          type="text"
+          placeholder={`Vế trái ${pIdx + 1}`}
+          value={pair.left || ''}
+          onChange={(e) => {
+            const nextPairs = [...arr];
+            nextPairs[pIdx] = { ...pair, left: e.target.value };
+            updateBlock(st.id, blk.id, { content: { ...blk.content, pairs: nextPairs } });
+          }}
+          className="flex-1 p-2 border rounded-lg text-xs bg-white"
+        />
+        <input
+          type="text"
+          placeholder={`Vế phải ${pIdx + 1}`}
+          value={pair.right || ''}
+          onChange={(e) => {
+            const nextPairs = [...arr];
+            nextPairs[pIdx] = { ...pair, right: e.target.value };
+            updateBlock(st.id, blk.id, { content: { ...blk.content, pairs: nextPairs } });
+          }}
+          className="flex-1 p-2 border rounded-lg text-xs bg-white"
+        />
+        {arr.length > 2 && (
+          <button
+            type="button"
+            onClick={() => {
+              const nextPairs = arr.filter((_: any, i: number) => i !== pIdx);
+              updateBlock(st.id, blk.id, { content: { ...blk.content, pairs: nextPairs } });
+            }}
+            className="text-red-500 hover:text-red-700 p-1 text-xs font-bold"
+          >
+            Xóa
+          </button>
+        )}
+      </div>
+    ))}
+    <button
+      type="button"
+      onClick={() => {
+        const currentPairs = blk.content?.pairs || [{ left: 'Chất A', right: 'Tính chất A' }, { left: 'Chất B', right: 'Tính chất B' }];
+        const nextPairs = [...currentPairs, { left: '', right: '' }];
+        updateBlock(st.id, blk.id, { content: { ...blk.content, pairs: nextPairs } });
+      }}
+      className="mt-1 text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-bold px-3 py-1.5 rounded-lg transition"
+    >
+      + Thêm cặp ghép nối
+    </button>
+  </div>
+)}
                       {blk.block_type === 'puzzle' && (
                         <div className="space-y-2">
                           <input
