@@ -159,7 +159,12 @@ export default function WorksheetEditorPage() {
           { left: 'Chất B', right: 'Tính chất B' }
         ]
       };
-      defaultAnswer = {};
+      defaultAnswer = { 
+        pairs: [
+          { left: 'Chất A', right: 'Tính chất A' },
+          { left: 'Chất B', right: 'Tính chất B' }
+        ]
+      };
     } else if (blockType === 'puzzle') {
       defaultContent = { prompt: 'Sắp xếp các bước sau theo đúng trình tự:', shuffledItems: ['Bước 2', 'Bước 1', 'Bước 3'] };
       defaultAnswer = { items: ['Bước 1', 'Bước 2', 'Bước 3'] };
