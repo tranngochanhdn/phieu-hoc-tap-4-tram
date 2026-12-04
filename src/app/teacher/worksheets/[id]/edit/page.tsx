@@ -507,7 +507,7 @@ export default function WorksheetEditorPage() {
                       )}
 
                       {/* --- MATCHING ĐÃ HOÀN THIỆN THÊM / XÓA DÒNG --- */}
-{blk.block_type === 'matching' && (
+                      {blk.block_type === 'matching' && (
   <div className="space-y-3">
     <input
       type="text"
