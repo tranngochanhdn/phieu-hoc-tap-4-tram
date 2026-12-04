@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Save, ArrowLeft, Plus, Trash2, Lock, ArrowUp, ArrowDown, Eye } from 'lucide-react';
+import { Save, ArrowLeft, Plus, Trash2, Lock, Eye } from 'lucide-react';
 
 export default function WorksheetEditorPage() {
   const params = useParams();
@@ -51,7 +51,6 @@ export default function WorksheetEditorPage() {
     if (!worksheet) return;
     setSaving(true);
 
-    // 1. Lưu thông tin phiếu
     await supabase.from('worksheets').update({
       title: worksheet.title,
       code: worksheet.code.toUpperCase(),
@@ -71,7 +70,6 @@ export default function WorksheetEditorPage() {
       updated_at: new Date().toISOString(),
     }).eq('id', worksheetId);
 
-    // 2. Lưu từng trạm & blocks
     for (let i = 0; i < stations.length; i++) {
       const st = stations[i];
       await supabase.from('stations').update({
@@ -154,7 +152,7 @@ export default function WorksheetEditorPage() {
       defaultContent = { prompt: 'Nhập câu hỏi tự luận yêu cầu học sinh trình bày...' };
       defaultAnswer = { sampleAnswer: 'Gợi ý chấm điểm của giáo viên' };
     } else if (blockType === 'matching') {
-      defaultContent = { prompt: 'Ghép cột A với cột B tương ứng:', leftItems: ['Chất A', 'Chất B'], rightItems: ['Tính chất A', 'Tính chất B'] };
+      defaultContent = { prompt: 'Ghép cột A với cột B tương ứng:' };
       defaultAnswer = { pairs: [{ left: 'Chất A', right: 'Tính chất A' }, { left: 'Chất B', right: 'Tính chất B' }] };
     } else if (blockType === 'puzzle') {
       defaultContent = { prompt: 'Sắp xếp các bước sau theo đúng trình tự:', shuffledItems: ['Bước 2', 'Bước 1', 'Bước 3'] };
@@ -497,44 +495,65 @@ export default function WorksheetEditorPage() {
                         />
                       )}
 
+                      {/* --- PHẦN MATCHING ĐÃ CẬP NHẬT NÚT THÊM / XÓA CẶP --- */}
                       {blk.block_type === 'matching' && (
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                           <input
                             type="text"
+                            placeholder="Nhập yêu cầu câu hỏi ghép nối..."
                             value={blk.content?.prompt || ''}
                             onChange={(e) => updateBlock(st.id, blk.id, { content: { ...blk.content, prompt: e.target.value } })}
-                            className="w-full p-2 border rounded-xl text-xs font-bold bg-white"
+                            className="w-full p-2.5 border rounded-xl text-xs font-bold bg-white"
                           />
+                          <label className="block text-xs font-medium text-slate-700">Các cặp ghép nối tương ứng:</label>
                           {(blk.answer_key?.pairs || []).map((pair: any, pIdx: number) => (
-                            <div key={pIdx} className="grid grid-cols-2 gap-2">
+                            <div key={pIdx} className="flex items-center gap-2">
                               <input
                                 type="text"
-                                value={pair.left}
+                                placeholder={`Vế trái ${pIdx + 1}`}
+                                value={pair.left || ''}
                                 onChange={(e) => {
-                                  const nextPairs = [...blk.answer_key.pairs];
+                                  const nextPairs = [...(blk.answer_key?.pairs || [])];
                                   nextPairs[pIdx] = { ...pair, left: e.target.value };
-                                  updateBlock(st.id, blk.id, {
-                                    content: { ...blk.content, leftItems: nextPairs.map((x) => x.left) },
-                                    answer_key: { pairs: nextPairs },
-                                  });
+                                  updateBlock(st.id, blk.id, { answer_key: { pairs: nextPairs } });
                                 }}
-                                className="p-2 border rounded-lg text-xs bg-white"
+                                className="flex-1 p-2 border rounded-lg text-xs bg-white"
                               />
                               <input
                                 type="text"
-                                value={pair.right}
+                                placeholder={`Vế phải ${pIdx + 1}`}
+                                value={pair.right || ''}
                                 onChange={(e) => {
-                                  const nextPairs = [...blk.answer_key.pairs];
+                                  const nextPairs = [...(blk.answer_key?.pairs || [])];
                                   nextPairs[pIdx] = { ...pair, right: e.target.value };
-                                  updateBlock(st.id, blk.id, {
-                                    content: { ...blk.content, rightItems: nextPairs.map((x) => x.right) },
-                                    answer_key: { pairs: nextPairs },
-                                  });
+                                  updateBlock(st.id, blk.id, { answer_key: { pairs: nextPairs } });
                                 }}
-                                className="p-2 border rounded-lg text-xs bg-white"
+                                className="flex-1 p-2 border rounded-lg text-xs bg-white"
                               />
+                              {(blk.answer_key?.pairs || []).length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextPairs = (blk.answer_key?.pairs || []).filter((_: any, i: number) => i !== pIdx);
+                                    updateBlock(st.id, blk.id, { answer_key: { pairs: nextPairs } });
+                                  }}
+                                  className="text-red-500 hover:text-red-700 p-1 text-xs font-bold"
+                                >
+                                  Xóa
+                                </button>
+                              )}
                             </div>
                           ))}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextPairs = [...(blk.answer_key?.pairs || []), { left: '', right: '' }];
+                              updateBlock(st.id, blk.id, { answer_key: { pairs: nextPairs } });
+                            }}
+                            className="mt-1 text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-bold px-3 py-1.5 rounded-lg transition"
+                          >
+                            + Thêm cặp ghép nối
+                          </button>
                         </div>
                       )}
 
